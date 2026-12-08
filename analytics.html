@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Healthcare Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="brand">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <div>
+                <h1>Smart Healthcare GIS</h1>
+                <p data-lang="subtitle">Healthcare Accessibility and Facility Planning</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html" data-lang="home">Home</a>
+            <a href="accessibility.html" data-lang="accessibility">Accessibility</a>
+            <a href="planning.html" data-lang="planning">Planning</a>
+            <a href="analytics.html" class="active" data-lang="analytics">Analytics</a>
+            <a href="about.html" data-lang="about">About</a>
+        </nav>
+
+        <button id="languageButton" onclick="changeLanguage()">
+            <i class="fa-solid fa-globe"></i>
+            <span id="languageText">AR</span>
+        </button>
+
+    </header>
+
+    <main>
+
+        <section class="intro">
+
+            <div>
+                <h2 data-lang="analyticsTitle">Healthcare Analytics Dashboard</h2>
+
+                <p data-lang="analyticsIntro">
+                    Explore healthcare indicators, compare governorates and identify underserved populations.
+                </p>
+            </div>
+
+            <div class="country">
+                <i class="fa-solid fa-chart-line"></i>
+                <span data-lang="dataAnalytics">Data Analytics</span>
+            </div>
+
+        </section>
+
+        <section class="panel analytics-filters">
+
+            <div class="filter-item">
+
+                <label for="governorateSelect" data-lang="governorate">
+                    Governorate
+                </label>
+
+                <select id="governorateSelect">
+                    <option value="all" data-lang="allGovernorates">
+                        All Governorates
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="filter-item">
+
+                <label for="distanceSelect" data-lang="coverageDistance">
+                    Coverage Distance
+                </label>
+
+                <select id="distanceSelect">
+                    <option value="2">2 km</option>
+                    <option value="5" selected>5 km</option>
+                    <option value="10">10 km</option>
+                    <option value="15">15 km</option>
+                    <option value="20">20 km</option>
+                    <option value="30">30 km</option>
+                </select>
+
+            </div>
+
+            <div class="filter-item">
+
+                <label for="facilityType" data-lang="facilityType">
+                    Facility Type
+                </label>
+
+                <select id="facilityType">
+                    <option value="hospital" data-lang="hospitals">Hospitals</option>
+                    <option value="clinic" data-lang="clinics">Clinics</option>
+                    <option value="pharmacy" data-lang="pharmacies">Pharmacies</option>
+                </select>
+
+            </div>
+
+            <div class="filter-item">
+
+                <button id="runAnalytics" class="primary-button">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span data-lang="runAnalysis">Run Analysis</span>
+                </button>
+
+            </div>
+
+            <div class="filter-item">
+
+                <button id="exportCSV" class="secondary-button">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span data-lang="exportData">Export Data</span>
+                </button>
+
+            </div>
+
+            <p id="analyticsStatus"></p>
+
+        </section>
+
+        <section class="statistics analytics-statistics">
+
+            <div class="stat-card">
+                <i class="fa-solid fa-hospital"></i>
+
+                <div>
+                    <p data-lang="hospitals">Hospitals</p>
+                    <h2 id="hospitalCount">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-stethoscope"></i>
+
+                <div>
+                    <p data-lang="clinics">Clinics</p>
+                    <h2 id="clinicCount">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-pills"></i>
+
+                <div>
+                    <p data-lang="pharmacies">Pharmacies</p>
+                    <h2 id="pharmacyCount">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+
+                <div>
+                    <p data-lang="totalPopulation">Estimated Population</p>
+                    <h2 id="populationCount">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-pie"></i>
+
+                <div>
+                    <p data-lang="coverageRate">Coverage Rate</p>
+                    <h2 id="coverageRate">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-line"></i>
+
+                <div>
+                    <p data-lang="hospitalsPer100k">Hospitals per 100,000 People</p>
+                    <h2 id="hospitalRatio">--</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="analytics-grid">
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span data-lang="facilityDistribution">Healthcare Facility Distribution</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="facilityChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-users"></i>
+                    <span data-lang="coverageDistribution">Coverage Distribution</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="coverageChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel analytics-wide">
+
+                <h3>
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span data-lang="governorateComparison">Healthcare Facilities by Governorate</span>
+                </h3>
+
+                <div class="large-chart-container">
+                    <canvas id="governorateChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel analytics-wide">
+
+                <h3>
+                    <i class="fa-solid fa-chart-bar"></i>
+                    <span data-lang="coverageByGovernorate">Healthcare Coverage by Governorate</span>
+                </h3>
+
+                <div class="large-chart-container">
+                    <canvas id="governorateCoverageChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-hospital"></i>
+                    <span data-lang="hospitalAvailability">Hospital Availability</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="hospitalRatioChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span data-lang="priorityGovernorates">Priority Governorates</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel candidate-results">
+
+            <h3>
+                <i class="fa-solid fa-table"></i>
+                <span data-lang="governorateStatistics">Governorate Statistics</span>
+            </h3>
+
+            <div class="analytics-table-controls">
+
+                <input
+                    type="search"
+                    id="searchGovernorate"
+                    placeholder="Search governorate"
+                >
+
+                <select id="sortSelect">
+
+                    <option value="name" data-lang="sortByName">
+                        Sort by Name
+                    </option>
+
+                    <option value="population" data-lang="sortByPopulation">
+                        Sort by Population
+                    </option>
+
+                    <option value="hospitals" data-lang="sortByHospitals">
+                        Sort by Hospitals
+                    </option>
+
+                    <option value="coverage" data-lang="sortByCoverage">
+                        Sort by Coverage
+                    </option>
+
+                    <option value="uncovered" data-lang="sortByUncovered">
+                        Sort by Uncovered Population
+                    </option>
+
+                    <option value="ratio" data-lang="sortByRatio">
+                        Sort by Hospital Availability
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="table-container">
+
+                <table class="candidate-table">
+
+                    <thead>
+
+                        <tr>
+                            <th data-lang="governorate">Governorate</th>
+                            <th data-lang="population">Population</th>
+                            <th data-lang="hospitals">Hospitals</th>
+                            <th data-lang="clinics">Clinics</th>
+                            <th data-lang="pharmacies">Pharmacies</th>
+                            <th data-lang="hospitalsPer100k">Hospitals per 100,000</th>
+                            <th data-lang="coveredPopulation">Covered Population</th>
+                            <th data-lang="uncoveredPopulation">Uncovered Population</th>
+                            <th data-lang="coverageRate">Coverage Rate</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="governorateTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="panel planning-methodology">
+
+            <h3>
+                <i class="fa-solid fa-circle-info"></i>
+                <span data-lang="methodology">Methodology</span>
+            </h3>
+
+            <p data-lang="analyticsMethod">
+                Healthcare indicators are calculated using mapped healthcare facilities,
+                estimated population and administrative boundaries.
+            </p>
+
+            <p data-lang="priorityMethod">
+                Priority governorates are ranked according to their estimated uncovered population.
+            </p>
+
+            <p data-lang="analyticsLimitation">
+                Results depend on the completeness of OpenStreetMap data and population estimates.
+                Geographic coverage does not represent actual healthcare quality,
+                hospital capacity or road travel time.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Smart Healthcare GIS | IS467</p>
+        <p data-lang="footer">Geographic Information Systems Project</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/analytics.js"></script>
+
+</body>
+</html>

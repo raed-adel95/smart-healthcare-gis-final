@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Healthcare Facility Planning</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="brand">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <div>
+                <h1>Smart Healthcare GIS</h1>
+                <p data-lang="subtitle">Healthcare Accessibility and Facility Planning</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html" data-lang="home">Home</a>
+            <a href="accessibility.html" data-lang="accessibility">Accessibility</a>
+            <a href="planning.html" class="active" data-lang="planning">Planning</a>
+            <a href="analytics.html" data-lang="analytics">Analytics</a>
+            <a href="about.html" data-lang="about">About</a>
+        </nav>
+
+        <button id="languageButton" onclick="changeLanguage()">
+            <i class="fa-solid fa-globe"></i>
+            <span id="languageText">AR</span>
+        </button>
+
+    </header>
+
+    <main>
+
+        <section class="intro">
+
+            <div>
+                <h2 data-lang="planningTitle">Healthcare Facility Location Planning</h2>
+
+                <p data-lang="planningIntro">
+                    Identify potential hospital locations and improve geographic healthcare coverage.
+                </p>
+            </div>
+
+            <div class="country">
+                <i class="fa-solid fa-location-dot"></i>
+                <span data-lang="decisionSupport">Decision Support System</span>
+            </div>
+
+        </section>
+
+        <section class="statistics analysis-statistics">
+
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-pie"></i>
+                <div>
+                    <p data-lang="currentCoverage">Current Coverage</p>
+                    <h2 id="currentCoverage">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+                <div>
+                    <p data-lang="uncoveredPopulation">Uncovered Population</p>
+                    <h2 id="uncoveredPopulation">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-location-crosshairs"></i>
+                <div>
+                    <p data-lang="candidateLocations">Candidate Locations</p>
+                    <h2 id="candidateCount">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <div>
+                    <p data-lang="potentialImprovement">Potential Improvement</p>
+                    <h2 id="potentialImprovement">--</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="workspace">
+
+            <aside class="sidebar">
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-sliders"></i>
+                        <span data-lang="planningSettings">Planning Settings</span>
+                    </h3>
+
+                    <label for="governorateSelect" data-lang="governorate">
+                        Governorate
+                    </label>
+
+                    <select id="governorateSelect">
+                        <option value="all" data-lang="allGovernorates">All Governorates</option>
+                    </select>
+
+                    <label for="districtSelect" data-lang="district">
+                        District
+                    </label>
+
+                    <select id="districtSelect">
+                        <option value="all" data-lang="allDistricts">All Districts</option>
+                    </select>
+
+                    <label for="distanceSelect" data-lang="coverageDistance">
+                        Coverage Distance
+                    </label>
+
+                    <select id="distanceSelect">
+                        <option value="2">2 km</option>
+                        <option value="5" selected>5 km</option>
+                        <option value="10">10 km</option>
+                        <option value="15">15 km</option>
+                        <option value="20">20 km</option>
+                        <option value="30">30 km</option>
+                    </select>
+
+                    <label for="minimumDistance" data-lang="minimumDistance">
+                        Minimum Distance From Existing Hospitals
+                    </label>
+
+                    <select id="minimumDistance">
+                        <option value="1">1 km</option>
+                        <option value="2" selected>2 km</option>
+                        <option value="5">5 km</option>
+                        <option value="10">10 km</option>
+                    </select>
+
+                    <label for="candidateLimit" data-lang="numberOfCandidates">
+                        Number of Candidates
+                    </label>
+
+                    <select id="candidateLimit">
+                        <option value="3">3</option>
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                    </select>
+
+                    <button id="runPlanning" class="primary-button">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span data-lang="findLocations">Find Suitable Locations</span>
+                    </button>
+
+                    <button id="clearPlanning" class="secondary-button">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span data-lang="clearAnalysis">Clear Analysis</span>
+                    </button>
+
+                    <p id="planningStatus"></p>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span data-lang="layers">Map Layers</span>
+                    </h3>
+
+                    <label class="layer">
+                        <input type="checkbox" id="hospitalLayer" checked>
+                        <i class="fa-solid fa-circle hospital-color"></i>
+                        <span data-lang="existingHospitals">Existing Hospitals</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="coveredLayer" checked>
+                        <i class="fa-solid fa-square covered-color"></i>
+                        <span data-lang="coveredAreas">Covered Areas</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="uncoveredLayer" checked>
+                        <i class="fa-solid fa-square uncovered-color"></i>
+                        <span data-lang="uncoveredAreas">Uncovered Areas</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="candidateLayer" checked>
+                        <i class="fa-solid fa-star candidate-color"></i>
+                        <span data-lang="candidateLocations">Candidate Locations</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="simulationLayer" checked>
+                        <i class="fa-solid fa-circle simulation-color"></i>
+                        <span data-lang="simulatedHospital">Simulated Hospital</span>
+                    </label>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-flask"></i>
+                        <span data-lang="simulation">What-if Simulation</span>
+                    </h3>
+
+                    <p data-lang="simulationDescription">
+                        Select a candidate or choose a custom location on the map.
+                    </p>
+
+                    <button id="customLocation" class="primary-button">
+                        <i class="fa-solid fa-map-pin"></i>
+                        <span data-lang="selectLocation">Select Location on Map</span>
+                    </button>
+
+                    <button id="clearSimulation" class="secondary-button">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span data-lang="clearSimulation">Clear Simulation</span>
+                    </button>
+
+                    <p id="simulationStatus"></p>
+
+                </div>
+
+            </aside>
+
+            <div class="map-container">
+
+                <div class="map-header">
+
+                    <h3>
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span data-lang="planningMap">Facility Planning Map</span>
+                    </h3>
+
+                    <button id="resetMap">
+                        <i class="fa-solid fa-expand"></i>
+                        <span data-lang="resetMap">Reset Map</span>
+                    </button>
+
+                </div>
+
+                <div id="map"></div>
+
+                <div class="map-legend">
+
+                    <span>
+                        <i class="fa-solid fa-circle hospital-color"></i>
+                        <span data-lang="existingHospitals">Existing Hospitals</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-square covered-color"></i>
+                        <span data-lang="coveredAreas">Covered Areas</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-square uncovered-color"></i>
+                        <span data-lang="uncoveredAreas">Uncovered Areas</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-star candidate-color"></i>
+                        <span data-lang="candidateLocations">Candidate Locations</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-circle simulation-color"></i>
+                        <span data-lang="simulatedHospital">Simulated Hospital</span>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel candidate-results">
+
+            <h3>
+                <i class="fa-solid fa-ranking-star"></i>
+                <span data-lang="recommendedLocations">Recommended Candidate Locations</span>
+            </h3>
+
+            <div class="table-container">
+
+                <table class="candidate-table">
+
+                    <thead>
+                        <tr>
+                            <th data-lang="rank">Rank</th>
+                            <th data-lang="latitude">Latitude</th>
+                            <th data-lang="longitude">Longitude</th>
+                            <th data-lang="nearestHospital">Nearest Hospital</th>
+                            <th data-lang="additionalPopulation">Additional Population Covered</th>
+                            <th data-lang="potentialImprovement">Potential Improvement</th>
+                            <th data-lang="action">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="candidateTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <p data-lang="candidateLimitation">
+                Candidate locations are analytical suggestions and require further feasibility assessment.
+            </p>
+
+        </section>
+
+        <section class="analysis-results">
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span data-lang="coverageComparison">Coverage Comparison</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="simulationChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-flask"></i>
+                    <span data-lang="simulationResults">Simulation Results</span>
+                </h3>
+
+                <table class="results-table">
+
+                    <tbody>
+
+                        <tr>
+                            <td data-lang="totalPopulation">Total Population</td>
+                            <td id="simulationTotal">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="currentCoverage">Current Coverage</td>
+                            <td id="beforeCoverage">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="newCoverage">New Coverage</td>
+                            <td id="afterCoverage">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="additionalPopulation">Additional Population Covered</td>
+                            <td id="additionalPopulation">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="remainingUncovered">Remaining Uncovered Population</td>
+                            <td id="remainingUncovered">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="coverageImprovement">Coverage Improvement</td>
+                            <td id="coverageImprovement">--</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="panel planning-methodology">
+
+            <h3>
+                <i class="fa-solid fa-circle-info"></i>
+                <span data-lang="methodology">Methodology</span>
+            </h3>
+
+            <p data-lang="planningMethod">
+                Candidate locations are selected from populated underserved grid cells and ranked according to their potential additional population coverage.
+            </p>
+
+            <p data-lang="planningLimitation">
+                The model does not evaluate land availability, construction costs, road access, hospital capacity or environmental restrictions.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Smart Healthcare GIS | IS467</p>
+        <p data-lang="footer">Geographic Information Systems Project</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/planning.js"></script>
+    <script src="js/simulation.js"></script>
+
+</body>
+</html>

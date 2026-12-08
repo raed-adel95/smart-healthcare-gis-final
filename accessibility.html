@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Accessibility</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="brand">
+            <div class="logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+
+            <div>
+                <h1>Smart Healthcare GIS</h1>
+                <p data-lang="subtitle">Healthcare Accessibility and Facility Planning</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="index.html" data-lang="home">Home</a>
+            <a href="accessibility.html" class="active" data-lang="accessibility">Accessibility</a>
+            <a href="planning.html" data-lang="planning">Planning</a>
+            <a href="analytics.html" data-lang="analytics">Analytics</a>
+            <a href="about.html" data-lang="about">About</a>
+        </nav>
+
+        <button id="languageButton" onclick="changeLanguage()">
+            <i class="fa-solid fa-globe"></i>
+            <span id="languageText">AR</span>
+        </button>
+
+    </header>
+
+    <main>
+
+        <section class="intro">
+
+            <div>
+                <h2 data-lang="accessibilityTitle">Healthcare Accessibility Analysis</h2>
+
+                <p data-lang="accessibilityIntro">
+                    Measure geographic healthcare coverage and identify underserved populations.
+                </p>
+            </div>
+
+            <div class="country">
+                <i class="fa-solid fa-route"></i>
+                <span data-lang="spatialAnalysis">Spatial Analysis</span>
+            </div>
+
+        </section>
+
+        <section class="statistics analysis-statistics">
+
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+                <div>
+                    <p data-lang="totalPopulation">Total Population</p>
+                    <h2 id="totalPopulation">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-user-check"></i>
+                <div>
+                    <p data-lang="coveredPopulation">Covered Population</p>
+                    <h2 id="coveredPopulation">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-user-clock"></i>
+                <div>
+                    <p data-lang="uncoveredPopulation">Uncovered Population</p>
+                    <h2 id="uncoveredPopulation">--</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-pie"></i>
+                <div>
+                    <p data-lang="coverageRate">Coverage Rate</p>
+                    <h2 id="coverageRate">--</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="workspace">
+
+            <aside class="sidebar">
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-sliders"></i>
+                        <span data-lang="analysisSettings">Analysis Settings</span>
+                    </h3>
+
+                    <label for="governorateSelect" data-lang="governorate">
+                        Governorate
+                    </label>
+
+                    <select id="governorateSelect">
+                        <option value="all" data-lang="allGovernorates">All Governorates</option>
+                    </select>
+
+                    <label for="districtSelect" data-lang="district">
+                        District
+                    </label>
+
+                    <select id="districtSelect">
+                        <option value="all" data-lang="allDistricts">All Districts</option>
+                    </select>
+
+                    <label for="facilityType" data-lang="facilityType">
+                        Facility Type
+                    </label>
+
+                    <select id="facilityType">
+                        <option value="hospital" data-lang="hospitals">Hospitals</option>
+                        <option value="clinic" data-lang="clinics">Clinics</option>
+                        <option value="pharmacy" data-lang="pharmacies">Pharmacies</option>
+                    </select>
+
+                    <label for="distanceSelect" data-lang="coverageDistance">
+                        Coverage Distance
+                    </label>
+
+                    <select id="distanceSelect">
+                        <option value="1">1 km</option>
+                        <option value="2">2 km</option>
+                        <option value="5" selected>5 km</option>
+                        <option value="10">10 km</option>
+                        <option value="15">15 km</option>
+                        <option value="20">20 km</option>
+                        <option value="30">30 km</option>
+                    </select>
+
+                    <button id="runAnalysis" class="primary-button">
+                        <i class="fa-solid fa-play"></i>
+                        <span data-lang="runAnalysis">Run Analysis</span>
+                    </button>
+
+                    <button id="clearAnalysis" class="secondary-button">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span data-lang="clearAnalysis">Clear Analysis</span>
+                    </button>
+
+                    <p id="analysisStatus"></p>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span data-lang="layers">Map Layers</span>
+                    </h3>
+
+                    <label class="layer">
+                        <input type="checkbox" id="facilityLayer" checked>
+                        <i class="fa-solid fa-circle hospital-color"></i>
+                        <span data-lang="healthFacilities">Healthcare Facilities</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="bufferLayer" checked>
+                        <i class="fa-regular fa-circle hospital-color"></i>
+                        <span data-lang="coverageZones">Coverage Zones</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="coveredLayer" checked>
+                        <i class="fa-solid fa-square covered-color"></i>
+                        <span data-lang="coveredAreas">Covered Areas</span>
+                    </label>
+
+                    <label class="layer">
+                        <input type="checkbox" id="uncoveredLayer" checked>
+                        <i class="fa-solid fa-square uncovered-color"></i>
+                        <span data-lang="uncoveredAreas">Uncovered Areas</span>
+                    </label>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span data-lang="methodology">Methodology</span>
+                    </h3>
+
+                    <p data-lang="bufferMethod">
+                        Coverage is estimated using straight-line distance from mapped healthcare facilities.
+                    </p>
+
+                    <p data-lang="methodLimitation">
+                        Results do not represent actual road travel time or facility capacity.
+                    </p>
+
+                </div>
+
+            </aside>
+
+            <div class="map-container">
+
+                <div class="map-header">
+
+                    <h3>
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span data-lang="accessibilityMap">Accessibility Map</span>
+                    </h3>
+
+                    <button id="resetMap">
+                        <i class="fa-solid fa-expand"></i>
+                        <span data-lang="resetMap">Reset Map</span>
+                    </button>
+
+                </div>
+
+                <div id="map"></div>
+
+                <div class="map-legend">
+
+                    <span>
+                        <i class="fa-solid fa-circle hospital-color"></i>
+                        <span data-lang="healthFacilities">Healthcare Facilities</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-square covered-color"></i>
+                        <span data-lang="coveredAreas">Covered Areas</span>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-square uncovered-color"></i>
+                        <span data-lang="uncoveredAreas">Uncovered Areas</span>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="analysis-results">
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span data-lang="coverageDistribution">Coverage Distribution</span>
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="coverageChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span data-lang="analysisSummary">Analysis Summary</span>
+                </h3>
+
+                <table class="results-table">
+
+                    <tbody>
+
+                        <tr>
+                            <td data-lang="studyArea">Study Area</td>
+                            <td id="resultArea">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="facilityType">Facility Type</td>
+                            <td id="resultType">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="facilityCount">Number of Facilities</td>
+                            <td id="resultFacilities">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="coverageDistance">Coverage Distance</td>
+                            <td id="resultDistance">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="coveredPopulation">Covered Population</td>
+                            <td id="resultCovered">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="uncoveredPopulation">Uncovered Population</td>
+                            <td id="resultUncovered">--</td>
+                        </tr>
+
+                        <tr>
+                            <td data-lang="coverageRate">Coverage Rate</td>
+                            <td id="resultRate">--</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Smart Healthcare GIS | IS467</p>
+        <p data-lang="footer">Geographic Information Systems Project</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/accessibility.js"></script>
+
+</body>
+</html>
